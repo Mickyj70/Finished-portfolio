@@ -1,5 +1,29 @@
 export const data = [
   {
+    id: 14,
+    title: "Nummetria",
+    github: "https://github.com/Mickyj70/nummetria",
+    desc: "A local-first Rust CLI that brings AI usage and spend across providers into one view. In early development, it can import usage records, store them locally in SQLite, and export them as JSON or CSV.",
+    year: 2026,
+    type: "Open source",
+  },
+  {
+    id: 15,
+    title: "Sky",
+    github: "https://github.com/Mickyj70/sky",
+    desc: "A Go CLI for exploring aircraft observations from ADS-B data. Look up aircraft by registration or broadcast callsign, search for nearby traffic, and save aircraft to local watchlists.",
+    year: 2026,
+    type: "Open source",
+  },
+  {
+    id: 16,
+    title: "minic",
+    github: "https://github.com/Mickyj70/minic",
+    desc: "A Go CLI for running Compose projects with rootless Podman. It starts a dedicated Linux VM on demand on Apple Silicon and runs directly on Linux, keeping data in named volumes across restarts.",
+    year: 2026,
+    type: "Open source",
+  },
+  {
     id: 13,
     title: "Eri",
     path: "https://useeri.com/",

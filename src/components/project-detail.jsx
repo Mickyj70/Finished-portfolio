@@ -116,11 +116,13 @@ export const ProjectDetail = () => {
           className="mt-10"
         >
           <div className="space-y-6">
-            <img 
-              src={project.img} 
-              alt={project.title} 
-              className="w-full rounded-lg border border-neutral-200 dark:border-neutral-800"
-            />
+            {project.img && (
+              <img
+                src={project.img}
+                alt={project.title}
+                className="w-full rounded-lg border border-neutral-200 dark:border-neutral-800"
+              />
+            )}
             
             {project.detailImage && project.detailImage.map((img) => (
               <img 

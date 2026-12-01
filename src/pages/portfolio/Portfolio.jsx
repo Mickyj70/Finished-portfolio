@@ -61,11 +61,12 @@ export const Works = () => {
 };
 
 const WorkBox = ({ work }) => {
+  const projectUrl = work.path || work.github;
   const urlHost = (() => {
     try {
-      return new URL(work.path).host.replace(/^www\./, "");
+      return new URL(projectUrl).host.replace(/^www\./, "");
     } catch {
-      return work.path;
+      return projectUrl;
     }
   })();
 
@@ -85,7 +86,7 @@ const WorkBox = ({ work }) => {
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <a
-              href={work.path}
+              href={projectUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-base font-semibold tracking-tight underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900 dark:decoration-neutral-700 dark:hover:decoration-neutral-100"
@@ -108,7 +109,7 @@ const WorkBox = ({ work }) => {
           </div>
         </div>
 
-        {work.github ? (
+        {work.github && work.github !== projectUrl ? (
           <a
             href={work.github}
             target="_blank"
@@ -130,7 +131,7 @@ WorkBox.propTypes = {
     img: PropTypes.string,
     title: PropTypes.string.isRequired,
     type: PropTypes.string,
-    path: PropTypes.string.isRequired,
+    path: PropTypes.string,
     desc: PropTypes.string,
     year: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     github: PropTypes.string,
