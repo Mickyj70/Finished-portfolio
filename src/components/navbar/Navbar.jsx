@@ -69,10 +69,15 @@ const Navbar = () => {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5 }}
-          className="text-base font-semibold tracking-tight"
+          className="text-base font-semibold"
         >
-          <NavbarLink target="#home" onClick={handleLogoClick} className="hover:opacity-80">
-            Mike Dev
+          <NavbarLink
+            target="#home"
+            onClick={handleLogoClick}
+            className="inline-flex items-center gap-2 whitespace-nowrap transition-opacity hover:opacity-80"
+          >
+            <img src="/mikedev-mark.svg" alt="" width="32" height="32" className="block shrink-0" />
+            <span>Mike Dev</span>
           </NavbarLink>
         </motion.div>
         
