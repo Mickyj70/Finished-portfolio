@@ -1,7 +1,12 @@
 import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { data } from "./project-data/data";
-import { FaArrowLeft, FaArrowRight, FaGithub, FaExternalLinkAlt } from "react-icons/fa";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  GithubIcon,
+} from "./icons/Icons";
 
 export const ProjectDetail = () => {
   const { id } = useParams();
@@ -37,11 +42,14 @@ export const ProjectDetail = () => {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{project.title}</h1>
-              <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
-                {project.year ? `${project.year}` : null}
-                {project.year && project.type ? " · " : null}
-                {project.type || null}
-              </p>
+              <div className="mt-2 flex items-center gap-2 text-xs text-neutral-400">
+                {project.type && (
+                  <span className="rounded-full border border-[#9fa3fc]/25 bg-[#9fa3fc]/10 px-2.5 py-0.5 font-outfit text-[11px] font-medium text-[#c8cbff]">
+                    {project.type}
+                  </span>
+                )}
+                {project.year && <span>{project.year}</span>}
+              </div>
             </div>
             <div className="flex flex-wrap gap-2">
               {project.github && (
@@ -51,7 +59,7 @@ export const ProjectDetail = () => {
                   rel="noopener noreferrer"
                   className="btn-primary"
                 >
-                  <FaGithub />
+                  <GithubIcon className="h-4 w-4" />
                   <span>GitHub</span>
                 </a>
               )}
@@ -62,7 +70,7 @@ export const ProjectDetail = () => {
                   rel="noopener noreferrer"
                   className="btn-primary"
                 >
-                  <FaExternalLinkAlt />
+                  <ArrowUpRightIcon className="h-4 w-4" />
                   <span>Live</span>
                 </a>
               )}
@@ -145,7 +153,7 @@ export const ProjectDetail = () => {
             to={`/projectdetail/${prevProject.id}`}
             className="group flex items-center gap-3"
           >
-            <FaArrowLeft className="transition-transform group-hover:-translate-x-2" />
+            <ArrowLeftIcon className="h-4 w-4 transition-transform group-hover:-translate-x-2" />
             <div>
               <p className="text-sm font-semibold">{prevProject.title}</p>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">Previous</p>
@@ -160,7 +168,7 @@ export const ProjectDetail = () => {
               <p className="text-sm font-semibold">{nextProject.title}</p>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">Next</p>
             </div>
-            <FaArrowRight className="transition-transform group-hover:translate-x-2" />
+            <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-2" />
           </Link>
         </motion.div>
       </div>
