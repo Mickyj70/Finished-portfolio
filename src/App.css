@@ -396,11 +396,17 @@
   .hero-now-playing .np-card {
     @apply w-full max-w-none rounded-2xl border-white/20 bg-black/30 text-white backdrop-blur-md shadow-lg;
   }
+  .hero-now-playing .np-card:has(.np-card-art) {
+    min-height: 9.75rem;
+  }
+  .hero-now-playing .np-card-text {
+    @apply py-4;
+  }
   .hero-now-playing .np-card--active {
-    @apply sm:pl-5;
+    @apply sm:pl-6;
   }
   .hero-now-playing .np-card-right {
-    @apply sm:pr-5;
+    @apply sm:pr-6;
   }
   .hero-now-playing .np-card--active:hover {
     @apply border-white/30 bg-black/50;
