@@ -34,6 +34,7 @@ export default {
         },
       },
       fontFamily: {
+        outfit: ['Outfit', 'sans-serif'],
         poppins: ['Poppins', 'sans-serif'],
         roboto: ['Roboto', 'sans-serif'],
         dosis: ['Dosis', 'sans-serif'],
