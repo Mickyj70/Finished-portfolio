@@ -94,8 +94,10 @@ async function fetchSpotify() {
     { headers: { Authorization: `Bearer ${token}` } },
   );
 
-  // 204 = nothing in the player
-  if (res.status === 204 || res.status === 404) return null;
+  // 204 = nothing actively in the player → fall back to most recently played track
+  if (res.status === 204 || res.status === 404) {
+    return fetchSpotifyRecentlyPlayed(token);
+  }
 
   if (!res.ok) {
     const text = await res.text();
@@ -105,7 +107,9 @@ async function fetchSpotify() {
   const data = await res.json();
 
   // Only actual tracks (skip podcasts / local files)
-  if (data.currently_playing_type !== "track" || !data.item) return null;
+  if (data.currently_playing_type !== "track" || !data.item) {
+    return fetchSpotifyRecentlyPlayed(token);
+  }
 
   const item   = data.item;
   const album  = item.album;
@@ -120,6 +124,36 @@ async function fetchSpotify() {
     url:       item.external_urls?.spotify ?? null,
     isPlaying: Boolean(data.is_playing),
     progress:  data.progress_ms ?? null,
+    duration:  item.duration_ms ?? null,
+    source:    "spotify",
+  };
+}
+
+async function fetchSpotifyRecentlyPlayed(token) {
+  const res = await fetch(
+    "https://api.spotify.com/v1/me/player/recently-played?limit=1",
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+
+  // Gracefully return null if token lacks user-read-recently-played scope
+  if (!res.ok) return null;
+
+  const data = await res.json();
+  const item = data.items?.[0]?.track;
+  if (!item) return null;
+
+  const album  = item.album;
+  const artist = item.artists.map((a) => a.name).join(", ");
+  const image  = album?.images?.[0]?.url ?? null;
+
+  return {
+    title:     item.name,
+    artist,
+    album:     album?.name ?? null,
+    image,
+    url:       item.external_urls?.spotify ?? null,
+    isPlaying: false,
+    progress:  null,
     duration:  item.duration_ms ?? null,
     source:    "spotify",
   };
