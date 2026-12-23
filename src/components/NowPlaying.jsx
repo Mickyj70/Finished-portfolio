@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import {
+  CloseIcon,
+  PauseIcon,
+  SpotifyIcon,
+  YouTubeMusicIcon,
+} from "./icons/Icons";
 
 // Defaults to /api/now-playing which the Vite proxy forwards to the Bun server.
 // Override with VITE_NOW_PLAYING_API_URL for a deployed API.
@@ -7,28 +13,6 @@ const API_URL =
   import.meta.env.VITE_NOW_PLAYING_API_URL ?? "/api/now-playing";
 
 // ─── helpers ───────────────────────────────────────────────────────────────
-
-function YouTubeMusicIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="np-icon">
-      <circle cx="12" cy="12" r="10" fill="#FF0000" />
-      <circle cx="12" cy="12" r="5.8" fill="none" stroke="white" strokeWidth="1.4" />
-      <path d="M10.3 8.9v6.2l5.3-3.1-5.3-3.1Z" fill="white" />
-    </svg>
-  );
-}
-
-function SpotifyIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="np-icon">
-      <circle cx="12" cy="12" r="10" fill="#1ED760" />
-      <path
-        d="M7.2 9.3c3.3-1 6.9-.7 9.7 1 .4.2.9.1 1.1-.3.2-.4.1-.9-.3-1.1-3.2-1.9-7.2-2.3-11-1.1-.4.1-.7.6-.5 1 .1.4.6.7 1 .5Zm.4 3.2c2.8-.8 5.4-.5 7.7.9.4.2.8.1 1-.2.2-.4.1-.8-.2-1-2.7-1.6-5.7-2-8.9-1-.4.1-.6.5-.5.9.1.3.5.6.9.4Zm.5 2.9c2-.6 4-.4 5.7.6.3.2.7.1.9-.2.2-.3.1-.7-.2-.9-2-1.2-4.4-1.5-6.8-.8-.3.1-.5.5-.4.8.1.4.4.6.8.5Z"
-        fill="#111"
-      />
-    </svg>
-  );
-}
 
 /** Human-readable source label for badges */
 function sourceMeta(source) {
@@ -179,7 +163,7 @@ function SourceBadge({ source, compact }) {
 
 // ─── main component ─────────────────────────────────────────────────────────
 
-export default function NowPlaying({ apiUrl = API_URL }) {
+export default function NowPlaying({ apiUrl = API_URL, className = "" }) {
   const [track, setTrack] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -211,57 +195,48 @@ export default function NowPlaying({ apiUrl = API_URL }) {
     };
   }, [apiUrl]);
 
-  // Card shown on the home page
+  // Card shown only when a track is available; smoothly animates in/out
   const card = (
     <AnimatePresence mode="wait">
-      {loaded && (
+      {loaded && track && (
         <motion.div
-          key={track ? `track-${track.source}-${track.title}` : "idle"}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.4 }}
-          className={`np-card ${track ? "np-card--active" : "np-card--idle"}`}
-          data-source={track?.source || undefined}
-          role={track ? "button" : undefined}
-          tabIndex={track ? 0 : undefined}
-          onClick={() => track && setIsOpen(true)}
-          onKeyDown={(e) => e.key === "Enter" && track && setIsOpen(true)}
-          aria-label={
-            track
-              ? `Now playing: ${track.title} by ${track.artist}. Click to expand.`
-              : undefined
-          }
+          key={`track-${track.source}-${track.title}`}
+          initial={{ opacity: 0, y: 16, scale: 0.96, filter: "blur(6px)" }}
+          animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+          exit={{ opacity: 0, y: 10, scale: 0.97, filter: "blur(4px)" }}
+          whileHover={{ y: -2 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className={`np-card np-card--active ${className}`.trim()}
+          data-source={track.source || undefined}
+          role="button"
+          tabIndex={0}
+          onClick={() => setIsOpen(true)}
+          onKeyDown={(e) => e.key === "Enter" && setIsOpen(true)}
+          aria-label={`Now playing: ${track.title} by ${track.artist}. Click to expand.`}
         >
-          {track ? (
-            <>
-              {track.image && (
-                <div className="np-card-art" aria-hidden="true">
-                  <img src={track.image} alt="" loading="lazy" />
-                </div>
-              )}
-              <div className="np-card-text">
-                <span className="np-card-label">
-                  {track.isPlaying ? "I'm currently listening to" : "Last listened to"}
-                </span>
-                <span className="np-card-title">{track.title}</span>
-                <span className="np-card-artist">{track.artist}</span>
-                <SourceBadge source={track.source} compact />
-              </div>
-              <div className="np-card-right">
-                {track.isPlaying ? (
-                  <AudioWave />
-                ) : (
-                  <span className="np-pill-paused" aria-label="Paused">
-                    ⏸
-                  </span>
-                )}
-                <MusicLinks track={track} compact />
-              </div>
-            </>
-          ) : (
-            <span className="np-card-idle">Not listening to anything right now</span>
+          {track.image && (
+            <div className="np-card-art" aria-hidden="true">
+              <img src={track.image} alt="" loading="lazy" />
+            </div>
           )}
+          <div className="np-card-text">
+            <span className="np-card-label">
+              {track.isPlaying ? "I'm currently listening to" : "Last listened to"}
+            </span>
+            <span className="np-card-title">{track.title}</span>
+            <span className="np-card-artist">{track.artist}</span>
+            <SourceBadge source={track.source} compact />
+          </div>
+          <div className="np-card-right">
+            {track.isPlaying ? (
+              <AudioWave />
+            ) : (
+              <span className="np-pill-paused inline-flex items-center" aria-label="Paused">
+                <PauseIcon className="h-3.5 w-3.5" />
+              </span>
+            )}
+            <MusicLinks track={track} compact />
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
@@ -295,7 +270,7 @@ export default function NowPlaying({ apiUrl = API_URL }) {
               onClick={() => setIsOpen(false)}
               aria-label="Close"
             >
-              ✕
+              <CloseIcon className="h-4 w-4" />
             </button>
 
             <AlbumCover image={track.image} size="large" />
@@ -308,7 +283,10 @@ export default function NowPlaying({ apiUrl = API_URL }) {
                 {track.isPlaying ? (
                   <AudioWave />
                 ) : (
-                  <span className="np-modal-paused">⏸ Paused</span>
+                  <span className="np-modal-paused inline-flex items-center gap-1">
+                    <PauseIcon className="h-3 w-3" />
+                    <span>Paused</span>
+                  </span>
                 )}
               </div>
               <h2 className="np-modal-title">{track.title}</h2>
