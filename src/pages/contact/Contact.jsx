@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaPaperPlane } from "react-icons/fa";
+import {
+  MailIcon,
+  MapPinIcon,
+  PhoneIcon,
+  SlidingArrowBox,
+} from "../../components/icons/Icons";
+
+const EASE_OUT_EXPO = [0.22, 1, 0.36, 1];
 
 const CONTACT_EMAIL =
   import.meta.env.VITE_CONTACT_EMAIL || "michael.o.joseph777@gmail.com";
@@ -58,7 +65,9 @@ export const Contact = () => {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        throw new Error(data.message || "Could not send message. Try email instead.");
+        throw new Error(
+          data.message || "Could not send message. Try email instead.",
+        );
       }
 
       if (typeof data.success !== "undefined") {
@@ -67,7 +76,9 @@ export const Contact = () => {
           data.success === true ||
           data.success === "True";
         if (!ok) {
-          throw new Error(data.message || "Could not send message. Try email instead.");
+          throw new Error(
+            data.message || "Could not send message. Try email instead.",
+          );
         }
       }
 
@@ -86,106 +97,128 @@ export const Contact = () => {
   };
 
   return (
-    <section id="contact" className="section-container">
-      <div className="mx-auto max-w-4xl">
+    <section id="contact" className="section-container overflow-hidden">
+      {/* Subtle bottom dusk ambient glow */}
+      <div
+        className="pointer-events-none absolute bottom-0 left-1/2 h-[320px] w-[720px] -translate-x-1/2 rounded-full opacity-[0.06] blur-[120px]"
+        style={{
+          background:
+            "radial-gradient(circle, #c48b6e 0%, #9fa3fc 55%, transparent 75%)",
+        }}
+        aria-hidden="true"
+      />
+
+      <div className="relative mx-auto max-w-5xl">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mb-8"
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.7, ease: EASE_OUT_EXPO }}
+          className="mb-12 flex flex-col justify-between gap-4 border-b border-white/10 pb-8 md:flex-row md:items-end"
         >
-          <h2 className="section-title">Get In Touch</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-neutral-700 dark:text-neutral-300">
-            Have a project in mind or want to discuss a potential collaboration?
-            Send a message below (delivered via email) or use the mail link in the sidebar.
-          </p>
-          <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
-            First submission? FormSubmit may ask you to confirm{" "}
-            <span className="font-mono">{CONTACT_EMAIL}</span> once in your inbox.
+          <div>
+            <span className="twilight-eyebrow">03 / Get In Touch</span>
+            <h2 className="section-title mt-3">
+              Let’s build something memorable
+            </h2>
+          </div>
+          <p className="max-w-md text-sm leading-relaxed text-neutral-400">
+            Have a product in mind, an engineering role, or a collaboration?
+            Send a note below or reach out directly via email.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+          {/* Left Column: Direct Contact Cards */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-1"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.05 }}
+            transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
+            className="flex flex-col gap-4 lg:col-span-2"
           >
-            <div className="space-y-6">
-              <div className="flex items-start space-x-4">
-                <div className="rounded-md border border-neutral-200 bg-white p-3 text-neutral-900 shadow-sm dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100">
-                  <FaEnvelope />
-                </div>
-                <div>
-                  <h3 className="mb-1 text-sm font-semibold">Email</h3>
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            <div className="twilight-card p-6">
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-neutral-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#9fa3fc] shadow-[0_0_8px_rgba(159,163,252,0.9)]" />
+                <span>Open to new opportunities</span>
+              </div>
+
+              <div className="space-y-5">
+                <div className="flex items-start gap-3.5">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-sm text-[#c8cbff]">
+                    <MailIcon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+                      Email
+                    </h3>
                     <a
                       href={`mailto:${CONTACT_EMAIL}`}
-                      className="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-neutral-100"
+                      className="mt-1 block break-all text-sm text-neutral-200 transition hover:text-white"
                     >
                       {CONTACT_EMAIL}
                     </a>
-                  </p>
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex items-start space-x-4">
-                <div className="rounded-md border border-neutral-200 bg-white p-3 text-neutral-900 shadow-sm dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100">
-                  <FaPhone />
-                </div>
-                <div>
-                  <h3 className="mb-1 text-sm font-semibold">Phone</h3>
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                <div className="flex items-start gap-3.5">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-sm text-[#c8cbff]">
+                    <PhoneIcon className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+                      Phone
+                    </h3>
                     <a
                       href="tel:+2348063704557"
-                      className="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-neutral-100"
+                      className="mt-1 block text-sm text-neutral-200 transition hover:text-white"
                     >
                       +234 806 370 4557
                     </a>
-                  </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-sm text-[#c8cbff]">
+                    <MapPinIcon className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+                      Location
+                    </h3>
+                    <p className="mt-1 text-sm text-neutral-200">
+                      Abuja, Nigeria (Remote worldwide)
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex items-start space-x-4">
-                <div className="rounded-md border border-neutral-200 bg-white p-3 text-neutral-900 shadow-sm dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100">
-                  <FaMapMarkerAlt />
-                </div>
-                <div>
-                  <h3 className="mb-1 text-sm font-semibold">Location</h3>
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                    Abuja, Nigeria
-                  </p>
-                </div>
-              </div>
-
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                Prefer your own client?{" "}
+              <p className="mt-6 border-t border-white/10 pt-5 text-xs leading-relaxed text-neutral-500">
+                Prefer your own mail app?{" "}
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="underline underline-offset-4 hover:text-neutral-800 dark:hover:text-neutral-200"
+                  className="text-neutral-300 underline underline-offset-4 transition hover:text-white"
                 >
-                  Open email app
+                  Open email client
                 </a>
               </p>
             </div>
           </motion.div>
 
+          {/* Right Column: Contact Form */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="lg:col-span-2"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.05 }}
+            transition={{ duration: 0.65, delay: 0.1, ease: EASE_OUT_EXPO }}
+            className="twilight-card p-6 sm:p-8 lg:col-span-3"
           >
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="name"
-                    className="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300"
+                    className="mb-2 block text-xs font-medium uppercase tracking-wider text-neutral-400"
                   >
                     Your Name
                   </label>
@@ -196,15 +229,16 @@ export const Contact = () => {
                     value={formData.name}
                     onChange={handleChange}
                     required
+                    placeholder="Alex Rivera"
                     autoComplete="name"
-                    className="w-full rounded-md border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-900 shadow-sm outline-none transition focus:border-neutral-900 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-neutral-100"
+                    className="twilight-input"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="email"
-                    className="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300"
+                    className="mb-2 block text-xs font-medium uppercase tracking-wider text-neutral-400"
                   >
                     Your Email
                   </label>
@@ -215,8 +249,9 @@ export const Contact = () => {
                     value={formData.email}
                     onChange={handleChange}
                     required
+                    placeholder="alex@company.com"
                     autoComplete="email"
-                    className="w-full rounded-md border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-900 shadow-sm outline-none transition focus:border-neutral-900 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-neutral-100"
+                    className="twilight-input"
                   />
                 </div>
               </div>
@@ -224,7 +259,7 @@ export const Contact = () => {
               <div>
                 <label
                   htmlFor="subject"
-                  className="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300"
+                  className="mb-2 block text-xs font-medium uppercase tracking-wider text-neutral-400"
                 >
                   Subject
                 </label>
@@ -235,14 +270,15 @@ export const Contact = () => {
                   value={formData.subject}
                   onChange={handleChange}
                   required
-                  className="w-full rounded-md border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-900 shadow-sm outline-none transition focus:border-neutral-900 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-neutral-100"
+                  placeholder="Product engineering / Freelance build"
+                  className="twilight-input"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="message"
-                  className="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300"
+                  className="mb-2 block text-xs font-medium uppercase tracking-wider text-neutral-400"
                 >
                   Message
                 </label>
@@ -253,33 +289,30 @@ export const Contact = () => {
                   onChange={handleChange}
                   required
                   rows="5"
-                  className="w-full resize-none rounded-md border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-900 shadow-sm outline-none transition focus:border-neutral-900 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:focus:border-neutral-100"
+                  placeholder="Tell me about what you’re building..."
+                  className="twilight-input resize-none"
                 />
               </div>
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="inline-flex items-center gap-2 rounded-md border border-neutral-900 bg-neutral-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-neutral-800 disabled:opacity-70 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
-              >
-                {isSubmitting ? (
-                  <span>Sending...</span>
-                ) : (
-                  <>
-                    <span>Send message</span>
-                    <FaPaperPlane />
-                  </>
-                )}
-              </button>
+              <div className="pt-1">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="hero-cta-pill disabled:opacity-60"
+                >
+                  <span>{isSubmitting ? "Sending..." : "Send message"}</span>
+                  <SlidingArrowBox />
+                </button>
+              </div>
 
               {submitStatus === "success" && (
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-md border border-green-200 bg-green-50 p-4 text-sm text-green-700 dark:border-green-900/50 dark:bg-green-950/40 dark:text-green-300"
+                  className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-300"
                 >
-                  Thanks — your message was sent. Check your inbox if FormSubmit asks for a
-                  one-time confirmation.
+                  Thanks — your message was sent. Check your inbox if FormSubmit
+                  asks for a one-time confirmation.
                 </motion.div>
               )}
 
@@ -287,7 +320,7 @@ export const Contact = () => {
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200"
+                  className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200"
                 >
                   {submitError}
                 </motion.div>

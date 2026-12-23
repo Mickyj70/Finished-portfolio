@@ -22,7 +22,7 @@ import { createServer } from "http";
 const CLIENT_ID     = process.env.SPOTIFY_CLIENT_ID?.trim();
 const CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET?.trim();
 const REDIRECT_URI  = "http://127.0.0.1:5174/callback";
-const SCOPE         = "user-read-currently-playing user-read-playback-state";
+const SCOPE         = "user-read-currently-playing user-read-playback-state user-read-recently-played";
 
 if (!CLIENT_ID || !CLIENT_SECRET) {
   console.error(`

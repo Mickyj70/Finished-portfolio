@@ -2,15 +2,14 @@
  * api/spotify.js  –  multi-source "now playing" Bun server
  *
  * Sources
- *   1. Spotify  – live currently-playing (needs SPOTIFY_* env)
- *   2. Last.fm  – scrobbles from YouTube Music on Android via Pano Scrobbler
- *                 (needs LASTFM_API_KEY + LASTFM_USER)
+ *   1. Spotify       – live currently-playing + recently-played (needs SPOTIFY_* env)
+ *   2. ListenBrainz  – free scrobbles from YouTube Music on Android via Pano Scrobbler
+ *                      (needs LISTENBRAINZ_USER; optional LISTENBRAINZ_TOKEN)
  *
  * Merge priority
  *   1. Spotify if actively playing
- *   2. Last.fm if now-playing (covers YouTube Music scrobbles)
- *   3. Spotify paused session
- *   4. Last.fm most recent track
+ *   2. ListenBrainz if playing-now (covers YouTube Music scrobbles)
+ *   3. Most recently played track across Spotify and ListenBrainz (by timestamp)
  *
  * Endpoints
  *   GET  /api/now-playing   →  { track: Track | null }
@@ -25,27 +24,26 @@
 const SPOTIFY_CLIENT_ID     = process.env.SPOTIFY_CLIENT_ID?.trim();
 const SPOTIFY_CLIENT_SECRET = process.env.SPOTIFY_CLIENT_SECRET?.trim();
 const SPOTIFY_REFRESH_TOKEN = process.env.SPOTIFY_REFRESH_TOKEN?.trim();
-const LASTFM_API_KEY        = process.env.LASTFM_API_KEY?.trim();
-const LASTFM_USER           = process.env.LASTFM_USER?.trim();
+const LISTENBRAINZ_USER     = process.env.LISTENBRAINZ_USER?.trim();
+const LISTENBRAINZ_TOKEN    = process.env.LISTENBRAINZ_TOKEN?.trim();
 const PORT                  = Number(process.env.API_PORT ?? 3001);
 const HASHNODE_HOST         = process.env.VITE_HASHNODE_HOST || "mikesnrdev.hashnode.dev";
 const HASHNODE_TOKEN        = process.env.HASHNODE_TOKEN || "";
 
-const hasSpotify = Boolean(SPOTIFY_CLIENT_ID && SPOTIFY_CLIENT_SECRET && SPOTIFY_REFRESH_TOKEN);
-const hasLastFm  = Boolean(LASTFM_API_KEY && LASTFM_USER);
+const hasSpotify      = Boolean(SPOTIFY_CLIENT_ID && SPOTIFY_CLIENT_SECRET && SPOTIFY_REFRESH_TOKEN);
+const hasListenBrainz = Boolean(LISTENBRAINZ_USER);
 
-if (!hasSpotify && !hasLastFm) {
+if (!hasSpotify && !hasListenBrainz) {
   console.error(`
 Missing music sources. Configure at least one of:
 
-  Spotify (live player):
+  Spotify (live player + recent history):
     SPOTIFY_CLIENT_ID
     SPOTIFY_CLIENT_SECRET
     SPOTIFY_REFRESH_TOKEN
 
-  Last.fm (YouTube Music on Android via Pano Scrobbler):
-    LASTFM_API_KEY   – https://www.last.fm/api/account/create
-    LASTFM_USER      – your Last.fm username
+  ListenBrainz (free YouTube Music scrobbles on Android via Pano Scrobbler):
+    LISTENBRAINZ_USER   – your ListenBrainz username (https://listenbrainz.org)
 `);
   process.exit(1);
 }
@@ -94,8 +92,10 @@ async function fetchSpotify() {
     { headers: { Authorization: `Bearer ${token}` } },
   );
 
-  // 204 = nothing in the player
-  if (res.status === 204 || res.status === 404) return null;
+  // 204 = nothing actively in the player → fall back to most recently played track
+  if (res.status === 204 || res.status === 404) {
+    return fetchSpotifyRecentlyPlayed(token);
+  }
 
   if (!res.ok) {
     const text = await res.text();
@@ -105,7 +105,9 @@ async function fetchSpotify() {
   const data = await res.json();
 
   // Only actual tracks (skip podcasts / local files)
-  if (data.currently_playing_type !== "track" || !data.item) return null;
+  if (data.currently_playing_type !== "track" || !data.item) {
+    return fetchSpotifyRecentlyPlayed(token);
+  }
 
   const item   = data.item;
   const album  = item.album;
@@ -125,71 +127,141 @@ async function fetchSpotify() {
   };
 }
 
-// ─── Last.fm (YouTube Music via Pano Scrobbler) ────────────────
+async function fetchSpotifyRecentlyPlayed(token) {
+  const res = await fetch(
+    "https://api.spotify.com/v1/me/player/recently-played?limit=1",
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
 
-// Pano sends Android playback to Last.fm. Read it via user.getRecentTracks.
-async function fetchLastFm() {
-  if (!hasLastFm) return null;
+  // Gracefully return null if token lacks user-read-recently-played scope
+  if (!res.ok) return null;
 
-  const url = new URL("https://ws.audioscrobbler.com/2.0/");
-  url.searchParams.set("method", "user.getrecenttracks");
-  url.searchParams.set("user", LASTFM_USER);
-  url.searchParams.set("api_key", LASTFM_API_KEY);
-  url.searchParams.set("format", "json");
-  url.searchParams.set("limit", "1");
+  const data = await res.json();
+  const entry = data.items?.[0];
+  const item = entry?.track;
+  if (!item) return null;
 
-  const res = await fetch(url.toString());
+  const album  = item.album;
+  const artist = item.artists.map((a) => a.name).join(", ");
+  const image  = album?.images?.[0]?.url ?? null;
+  const playedAt = entry?.played_at ? Date.parse(entry.played_at) : null;
+
+  return {
+    title:     item.name,
+    artist,
+    album:     album?.name ?? null,
+    image,
+    url:       item.external_urls?.spotify ?? null,
+    isPlaying: false,
+    progress:  null,
+    duration:  item.duration_ms ?? null,
+    playedAt:  Number.isFinite(playedAt) ? playedAt : null,
+    source:    "spotify",
+  };
+}
+
+// ─── ListenBrainz (free YouTube Music scrobbles via Pano Scrobbler) ──────────
+
+const coverArtCache = new Map();
+
+async function resolveCoverArt(artist, title, releaseMbid) {
+  const cacheKey = `${artist.toLowerCase()}::${title.toLowerCase()}`;
+  if (coverArtCache.has(cacheKey)) return coverArtCache.get(cacheKey);
+
+  let imageUrl = null;
+
+  if (releaseMbid) {
+    try {
+      const caaRes = await fetch(
+        `https://coverartarchive.org/release/${encodeURIComponent(releaseMbid)}/front-500`,
+        { method: "HEAD", redirect: "follow" },
+      );
+      if (caaRes.ok) imageUrl = caaRes.url;
+    } catch {
+      // fall through to iTunes search
+    }
+  }
+
+  if (!imageUrl) {
+    try {
+      const q = encodeURIComponent(`${artist} ${title}`);
+      const res = await fetch(
+        `https://itunes.apple.com/search?term=${q}&entity=song&limit=1`,
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const art = data.results?.[0]?.artworkUrl100;
+        if (art) imageUrl = art.replace("100x100bb", "600x600bb");
+      }
+    } catch {
+      // optional art lookup
+    }
+  }
+
+  if (coverArtCache.size > 100) coverArtCache.clear();
+  coverArtCache.set(cacheKey, imageUrl);
+  return imageUrl;
+}
+
+async function fetchListenBrainzEndpoint(path) {
+  const headers = { Accept: "application/json" };
+  if (LISTENBRAINZ_TOKEN) {
+    headers.Authorization = `Token ${LISTENBRAINZ_TOKEN}`;
+  }
+
+  const res = await fetch(
+    `https://api.listenbrainz.org/1/user/${encodeURIComponent(LISTENBRAINZ_USER)}/${path}`,
+    { headers },
+  );
+
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`Last.fm API error (${res.status}): ${text.slice(0, 200)}`);
+    throw new Error(`ListenBrainz API error (${res.status}): ${text.slice(0, 200)}`);
   }
 
   const data = await res.json();
-  if (data.error) {
-    throw new Error(`Last.fm API error: ${data.message || data.error}`);
-  }
+  return data.payload?.listens?.[0] ?? null;
+}
 
-  const raw = data.recenttracks?.track;
-  if (!raw) return null;
+async function fetchListenBrainz() {
+  if (!hasListenBrainz) return null;
 
-  // API returns an object for 1 track, or an array when limit > 1 / nowplaying
-  const t = Array.isArray(raw) ? raw[0] : raw;
-  if (!t?.name) return null;
+  const playingNow = await fetchListenBrainzEndpoint("playing-now");
+  const listen = playingNow || (await fetchListenBrainzEndpoint("listens?count=1"));
+  const meta = listen?.track_metadata;
+  if (!meta?.track_name) return null;
 
-  const nowPlaying = t["@attr"]?.nowplaying === "true";
-  const artist =
-    typeof t.artist === "string"
-      ? t.artist
-      : t.artist?.["#text"] || t.artist?.name || "Unknown artist";
-  const album =
-    typeof t.album === "string"
-      ? t.album
-      : t.album?.["#text"] || null;
+  const title = meta.track_name;
+  const artist = meta.artist_name || "Unknown artist";
+  const album = meta.release_name || null;
+  const info = meta.additional_info || {};
+  const mbid =
+    meta.mbid_mapping?.caa_release_mbid ||
+    meta.mbid_mapping?.release_mbid ||
+    info.release_mbid ||
+    null;
 
-  const images = Array.isArray(t.image) ? t.image : [];
-  const pickImage = (...sizes) => {
-    for (const size of sizes) {
-      const hit = images.find((img) => img.size === size)?.["#text"];
-      if (hit) return hit;
-    }
-    // fall back to largest non-empty
-    for (let i = images.length - 1; i >= 0; i--) {
-      if (images[i]?.["#text"]) return images[i]["#text"];
-    }
-    return null;
-  };
+  const image = await resolveCoverArt(artist, title, mbid);
+  const duration =
+    typeof info.duration_ms === "number"
+      ? info.duration_ms
+      : typeof info.duration === "number"
+        ? info.duration * 1000
+        : null;
+  const playedAt =
+    typeof listen.listened_at === "number" ? listen.listened_at * 1000 : null;
 
   return {
-    title:     t.name,
+    title,
     artist,
-    album:     album || null,
-    image:     pickImage("extralarge", "large", "medium"),
-    url:       t.url || null,
-    isPlaying: nowPlaying,
+    album,
+    image,
+    url:       info.origin_url || null,
+    isPlaying: Boolean(listen.playing_now),
     progress:  null,
-    duration:  null,
-    // Last.fm does not identify the original playback app.
-    source:    "lastfm",
+    duration,
+    playedAt,
+    source:    "listenbrainz",
   };
 }
 
@@ -197,28 +269,35 @@ async function fetchLastFm() {
 
 async function fetchNowPlaying() {
   const results = await Promise.allSettled([
-    hasSpotify ? fetchSpotify() : Promise.resolve(null),
-    hasLastFm  ? fetchLastFm()  : Promise.resolve(null),
+    hasSpotify      ? fetchSpotify()      : Promise.resolve(null),
+    hasListenBrainz ? fetchListenBrainz() : Promise.resolve(null),
   ]);
 
   const spotify =
     results[0].status === "fulfilled" ? results[0].value : null;
-  const lastfm =
+  const listenbrainz =
     results[1].status === "fulfilled" ? results[1].value : null;
 
   if (results[0].status === "rejected") {
     console.error("[spotify]", results[0].reason?.message || results[0].reason);
   }
   if (results[1].status === "rejected") {
-    console.error("[lastfm]", results[1].reason?.message || results[1].reason);
+    console.error("[listenbrainz]", results[1].reason?.message || results[1].reason);
   }
 
-  // Prefer live playback, then any session, then history
-  if (spotify?.isPlaying) return spotify;
-  if (lastfm?.isPlaying)  return lastfm;
-  if (spotify)            return spotify;
-  if (lastfm)             return lastfm;
-  return null;
+  // Prefer live playback first
+  if (spotify?.isPlaying)      return spotify;
+  if (listenbrainz?.isPlaying) return listenbrainz;
+
+  // When both are recent history, pick whichever was played most recently
+  if (spotify && listenbrainz) {
+    if (spotify.playedAt && listenbrainz.playedAt) {
+      return listenbrainz.playedAt > spotify.playedAt ? listenbrainz : spotify;
+    }
+    return spotify;
+  }
+
+  return spotify || listenbrainz || null;
 }
 
 // ─── CORS helper ─────────────────────────────────────────────────────────────
@@ -257,8 +336,8 @@ Bun.serve({
         return json({
           track,
           sources: {
-            spotify: hasSpotify,
-            lastfm:  hasLastFm,
+            spotify:      hasSpotify,
+            listenbrainz: hasListenBrainz,
           },
         });
       } catch (err) {
@@ -313,8 +392,8 @@ Bun.serve({
 });
 
 const enabled = [
-  hasSpotify && "Spotify",
-  hasLastFm  && "Last.fm (YouTube Music via Pano)",
+  hasSpotify      && "Spotify",
+  hasListenBrainz && "ListenBrainz (YouTube Music via Pano)",
 ].filter(Boolean);
 
 console.log(`🎵 Now-playing API on http://localhost:${PORT}`);
