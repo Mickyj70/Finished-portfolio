@@ -208,10 +208,10 @@ const Home = () => {
           </div>
         </motion.div>
 
-        {/* Live Now Playing Card (only renders & animates in when a track is available) */}
-        <div className="hero-now-playing w-full max-w-[380px] text-left sm:max-w-[420px]">
+        {/* Live Now Playing Card (matches CTA row width for visual symmetry) */}
+        <div className="hero-now-playing w-full max-w-md text-left sm:max-w-[636px]">
           <NowPlaying
-            className="mt-8 sm:mt-10"
+            className="mt-8 sm:mt-9"
             apiUrl={
               import.meta.env.VITE_NOW_PLAYING_API_URL ?? "/api/now-playing"
             }

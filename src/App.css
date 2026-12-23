@@ -392,9 +392,15 @@
     @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-black/25 px-3.5 py-2 text-xs font-medium text-white/90 backdrop-blur-md transition-all duration-200 hover:border-white/30 hover:bg-white/20 hover:text-white sm:text-sm;
   }
 
-  /* Make NowPlaying blend nicely over dark hero */
+  /* Make NowPlaying blend nicely and align symmetrically over dark hero */
   .hero-now-playing .np-card {
-    @apply border-white/20 bg-black/30 text-white backdrop-blur-md shadow-lg;
+    @apply w-full max-w-none rounded-2xl border-white/20 bg-black/30 text-white backdrop-blur-md shadow-lg;
+  }
+  .hero-now-playing .np-card--active {
+    @apply sm:pl-5;
+  }
+  .hero-now-playing .np-card-right {
+    @apply sm:pr-5;
   }
   .hero-now-playing .np-card--active:hover {
     @apply border-white/30 bg-black/50;
