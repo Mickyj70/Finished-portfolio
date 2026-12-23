@@ -8,25 +8,45 @@
   }
   
   body {
-    @apply font-poppins bg-white text-neutral-900 antialiased transition-colors duration-200 dark:bg-neutral-950 dark:text-neutral-100;
+    @apply font-poppins bg-[#0b0b0d] text-neutral-100 antialiased;
   }
 
   ::selection {
-    @apply bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900;
+    @apply bg-[#9fa3fc] text-neutral-950;
   }
 }
 
 @layer components {
   .section-container {
-    @apply w-full px-4 md:px-8 lg:px-16 py-16;
+    @apply relative w-full px-5 py-20 sm:px-8 md:py-28 lg:px-12;
   }
-  
+
   .section-title {
-    @apply text-2xl md:text-3xl font-semibold tracking-tight;
+    @apply font-outfit text-3xl font-normal tracking-[-0.025em] text-white sm:text-4xl;
   }
-  
+
+  .twilight-eyebrow {
+    @apply inline-flex items-center gap-2 font-outfit text-[11px] font-medium uppercase tracking-[0.16em] text-[#9fa3fc];
+  }
+
+  .twilight-card {
+    @apply relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025] transition-all duration-300;
+  }
+
+  .twilight-card-hover {
+    @apply hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.045] hover:shadow-[0_18px_50px_rgba(0,0,0,0.45)];
+  }
+
+  .twilight-pill {
+    @apply rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-neutral-300 transition-colors;
+  }
+
+  .twilight-input {
+    @apply w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white placeholder-neutral-500 outline-none transition focus:border-[#9fa3fc]/60 focus:bg-white/[0.05];
+  }
+
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-md border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-900 shadow-sm transition hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-900;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-neutral-100 transition hover:border-white/25 hover:bg-white/10;
   }
 }
 
@@ -274,5 +294,219 @@
   }
   .np-modal-paused {
     @apply text-xs text-neutral-400 dark:text-neutral-500;
+  }
+
+  /* ─── Twilight Hero & Editorial Motion ──────────────────────────── */
+
+  .hero-twilight-bg {
+    animation: heroBgReveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, filter, opacity;
+  }
+
+  .hero-twilight-img {
+    animation: heroKenBurns 28s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  .hero-twilight-loader {
+    background: radial-gradient(
+      85% 110% at 50% 15%,
+      #53606c 0%,
+      #3a3e44 48%,
+      #141416 92%
+    );
+    animation: heroLoaderOut 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+  }
+
+  .hero-twilight-grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-size: 220px 220px;
+    mix-blend-mode: overlay;
+    animation: heroGrainShift 8s steps(10) infinite;
+  }
+
+  .hero-bird-1 { animation: heroBirdFlap 0.85s ease-in-out infinite alternate; }
+  .hero-bird-2 { animation: heroBirdFlap 0.75s ease-in-out 0.25s infinite alternate; }
+  .hero-bird-3 { animation: heroBirdFlap 0.92s ease-in-out 0.45s infinite alternate; }
+  .hero-bird-4 { animation: heroBirdFlap 0.8s ease-in-out 0.15s infinite alternate; }
+
+  .hero-flock-left {
+    animation: heroFlockGlideLeft 22s linear -3s infinite;
+    will-change: transform, opacity;
+  }
+
+  .hero-flock-right {
+    animation: heroFlockGlideRight 28s linear -9s infinite;
+    will-change: transform, opacity;
+  }
+
+  .hero-scroll-hairline::after {
+    content: "";
+    position: absolute;
+    top: -100%;
+    left: 0;
+    width: 100%;
+    height: 55%;
+    background: linear-gradient(180deg, transparent, #ffffff, transparent);
+    animation: heroScrollPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  /* Sliding double-arrow CTA pill */
+  .hero-cta-pill {
+    @apply inline-flex items-center gap-3 rounded-[10px] bg-white py-[5px] pl-[18px] pr-[5px] font-outfit text-sm font-medium text-neutral-950 shadow-[0_8px_28px_rgba(0,0,0,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(0,0,0,0.42)];
+  }
+
+  .hero-cta-arrow-box {
+    @apply relative grid h-7 w-7 place-items-center overflow-hidden rounded-[7px] bg-neutral-950 text-white;
+  }
+
+  .hero-cta-arrow-box svg {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  }
+
+  .hero-cta-arrow-box .arrow-in {
+    transform: translateX(-20px);
+    opacity: 0;
+  }
+
+  .hero-cta-pill:hover .hero-cta-arrow-box .arrow-out {
+    transform: translateX(20px);
+    opacity: 0;
+  }
+
+  .hero-cta-pill:hover .hero-cta-arrow-box .arrow-in {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  /* Frosted glass hero buttons */
+  .hero-glass-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 bg-black/25 px-3.5 py-2 text-xs font-medium text-white/90 backdrop-blur-md transition-all duration-200 hover:border-white/30 hover:bg-white/20 hover:text-white sm:text-sm;
+  }
+
+  /* Make NowPlaying blend nicely over dark hero */
+  .hero-now-playing .np-card {
+    @apply border-white/20 bg-black/30 text-white backdrop-blur-md shadow-lg;
+  }
+  .hero-now-playing .np-card--active:hover {
+    @apply border-white/30 bg-black/50;
+  }
+  .hero-now-playing .np-card-title {
+    @apply text-white;
+  }
+  .hero-now-playing .np-card-label,
+  .hero-now-playing .np-card-artist,
+  .hero-now-playing .np-card-idle,
+  .hero-now-playing .np-pill-paused {
+    @apply text-white/70;
+  }
+}
+
+@keyframes heroBgReveal {
+  0% {
+    opacity: 0;
+    filter: blur(26px);
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1);
+  }
+}
+
+@keyframes heroLoaderOut {
+  0% {
+    opacity: 1;
+    filter: blur(40px);
+  }
+  100% {
+    opacity: 0;
+    filter: blur(0px);
+    visibility: hidden;
+  }
+}
+
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.045) translate3d(0, -1%, 0);
+  }
+}
+
+@keyframes heroGrainShift {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-2%, 2%); }
+  40% { transform: translate(2%, -1%); }
+  60% { transform: translate(-1%, -2%); }
+  80% { transform: translate(1%, 2%); }
+}
+
+@keyframes heroBirdFlap {
+  0% { transform: translateY(0px) scaleY(1); }
+  100% { transform: translateY(-3px) scaleY(0.32); }
+}
+
+@keyframes heroFlockGlideLeft {
+  0% {
+    transform: translate3d(18vw, 18px, 0) scale(1);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.82;
+  }
+  88% {
+    opacity: 0.82;
+  }
+  100% {
+    transform: translate3d(-118vw, -48px, 0) scale(0.68);
+    opacity: 0;
+  }
+}
+
+@keyframes heroFlockGlideRight {
+  0% {
+    transform: translate3d(-22vw, 14px, 0) scale(0.75);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.62;
+  }
+  88% {
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(115vw, -26px, 0) scale(0.96);
+    opacity: 0;
+  }
+}
+
+@keyframes heroScrollPulse {
+  0% { top: -60%; opacity: 0; }
+  30% { opacity: 1; }
+  100% { top: 120%; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-twilight-bg,
+  .hero-twilight-img,
+  .hero-twilight-loader,
+  .hero-twilight-grain,
+  .hero-bird-1,
+  .hero-bird-2,
+  .hero-bird-3,
+  .hero-bird-4,
+  .hero-flock-left,
+  .hero-flock-right,
+  .hero-scroll-hairline::after {
+    animation: none !important;
+  }
+  .hero-twilight-loader {
+    display: none;
   }
 }
