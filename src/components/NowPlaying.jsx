@@ -24,6 +24,13 @@ function sourceMeta(source) {
         detail: "Playing on Spotify",
         icon: <SpotifyIcon />,
       };
+    case "listenbrainz":
+      return {
+        key: "listenbrainz",
+        label: "YouTube Music",
+        detail: "YouTube Music via ListenBrainz",
+        icon: <YouTubeMusicIcon />,
+      };
     case "lastfm":
       return {
         key: "lastfm",
@@ -81,7 +88,10 @@ function AlbumCover({ image, size }) {
  */
 function MusicLinks({ track, compact }) {
   const q = encodeURIComponent(`${track.title} ${track.artist}`);
-  const active = track.source === "lastfm" ? "youtube" : track.source;
+  const active =
+    track.source === "listenbrainz" || track.source === "lastfm"
+      ? "youtube"
+      : track.source;
 
   const links = [
     {

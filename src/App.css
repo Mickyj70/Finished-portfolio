@@ -128,6 +128,8 @@
     @apply block w-[3px] rounded-full bg-[#1ED760];
     animation: np-wave 900ms ease-in-out infinite;
   }
+  .np-card[data-source="listenbrainz"] .np-bar,
+  .np-modal[data-source="listenbrainz"] .np-bar,
   .np-card[data-source="lastfm"] .np-bar,
   .np-modal[data-source="lastfm"] .np-bar {
     @apply bg-[#FA243C];
@@ -147,6 +149,7 @@
   .np-source-pill[data-source="spotify"] {
     @apply border-emerald-200/80 text-emerald-700 dark:border-emerald-900 dark:text-emerald-400;
   }
+  .np-source-pill[data-source="listenbrainz"],
   .np-source-pill[data-source="lastfm"] {
     @apply border-rose-200/80 text-rose-700 dark:border-rose-900 dark:text-rose-400;
   }
@@ -228,6 +231,7 @@
   .np-modal-source[data-source="spotify"] {
     @apply border-emerald-200/80 text-emerald-700 dark:border-emerald-900 dark:text-emerald-400;
   }
+  .np-modal-source[data-source="listenbrainz"],
   .np-modal-source[data-source="lastfm"] {
     @apply border-rose-200/80 text-rose-700 dark:border-rose-900 dark:text-rose-400;
   }
@@ -281,6 +285,7 @@
   .np-progress-fill {
     @apply h-full rounded-full bg-[#1ED760] transition-[width] duration-1000;
   }
+  .np-modal[data-source="listenbrainz"] .np-progress-fill,
   .np-modal[data-source="lastfm"] .np-progress-fill {
     @apply bg-[#FA243C];
   }
