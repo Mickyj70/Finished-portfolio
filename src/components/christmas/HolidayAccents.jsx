@@ -29,43 +29,105 @@ FestiveLogoMark.propTypes = {
   className: PropTypes.string,
 };
 
-/** Organic pillowy snowdrift sitting along the top edge of the navbar pill or CTA */
+const SNOW_PRESETS = {
+  navbar: {
+    inset: "inset-x-2 -top-[4px]",
+    mounds: [
+      { left: "2%", width: "14%", height: 6.5 },
+      { left: "14%", width: "16%", height: 8.5 },
+      { left: "28%", width: "13%", height: 6 },
+      { left: "39%", width: "17%", height: 8 },
+      { left: "54%", width: "13%", height: 6 },
+      { left: "65%", width: "16%", height: 8.5 },
+      { left: "79%", width: "17%", height: 6.5 },
+    ],
+    drips: [
+      { left: "6%", width: 10, height: 6 },
+      { left: "26%", width: 8, height: 5 },
+      { left: "62%", width: 11, height: 6.5 },
+      { left: "87%", width: 9, height: 5.5 },
+    ],
+  },
+  card: {
+    inset: "inset-x-2.5 -top-[5px]",
+    mounds: [
+      { left: "1%", width: "12%", height: 7 },
+      { left: "11%", width: "15%", height: 9 },
+      { left: "24%", width: "13%", height: 6.5 },
+      { left: "35%", width: "17%", height: 8.5 },
+      { left: "50%", width: "12%", height: 6 },
+      { left: "60%", width: "16%", height: 9 },
+      { left: "74%", width: "13%", height: 7 },
+      { left: "85%", width: "13%", height: 6.5 },
+    ],
+    drips: [
+      { left: "4%", width: 13, height: 7.5 },
+      { left: "19%", width: 9, height: 5.5 },
+      { left: "43%", width: 12, height: 7 },
+      { left: "68%", width: 10, height: 6 },
+      { left: "90%", width: 12, height: 7.5 },
+    ],
+  },
+  cta: {
+    inset: "inset-x-2 -top-[4px]",
+    mounds: [
+      { left: "8%", width: "28%", height: 5.5 },
+      { left: "33%", width: "32%", height: 6.5 },
+      { left: "62%", width: "28%", height: 5 },
+    ],
+    drips: [
+      { left: "14%", width: 8, height: 4.5 },
+      { left: "74%", width: 7, height: 4 },
+    ],
+  },
+  pill: {
+    inset: "inset-x-1.5 -top-[3px]",
+    mounds: [
+      { left: "10%", width: "32%", height: 4.5 },
+      { left: "44%", width: "38%", height: 5 },
+    ],
+    drips: [{ left: "22%", width: 6, height: 3.5 }],
+  },
+};
+
+/** Organic pillowy snowdrift with subtle spilling snow edges along top borders */
 export function SnowCap({ variant = "navbar" }) {
-  const mounds =
-    variant === "cta"
-      ? [
-          { left: "10%", width: "26%", height: 5 },
-          { left: "34%", width: "30%", height: 6 },
-          { left: "62%", width: "24%", height: 4.5 },
-        ]
-      : [
-          { left: "3%", width: "13%", height: 6 },
-          { left: "14%", width: "16%", height: 8 },
-          { left: "28%", width: "12%", height: 5.5 },
-          { left: "39%", width: "17%", height: 7.5 },
-          { left: "54%", width: "13%", height: 5.5 },
-          { left: "65%", width: "16%", height: 8 },
-          { left: "79%", width: "15%", height: 6 },
-        ];
+  const preset = SNOW_PRESETS[variant] || SNOW_PRESETS.navbar;
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-2 -top-[4px] z-20 h-3 overflow-visible"
+      className={`pointer-events-none absolute ${preset.inset} z-20 h-4 overflow-visible`}
     >
       {/* Continuous soft frosted base rim */}
-      <div className="absolute inset-x-1 top-[2px] h-[3.5px] rounded-full bg-gradient-to-b from-white via-white/95 to-sky-100/80 shadow-[0_1px_6px_rgba(255,255,255,0.45)]" />
-      {/* Pillowy organic drift mounds */}
-      {mounds.map((m, i) => (
+      <div className="absolute inset-x-0.5 top-[2px] h-[4px] rounded-full bg-gradient-to-b from-white via-white/95 to-sky-100/80 shadow-[0_1px_7px_rgba(255,255,255,0.45)]" />
+
+      {/* Pillowy organic snow mounds rising above the rim */}
+      {preset.mounds.map((m, i) => (
         <span
-          key={i}
+          key={`m-${i}`}
           className="absolute rounded-full bg-gradient-to-b from-white via-[#f8fafc] to-[#e2e8f0]"
           style={{
             left: m.left,
             width: m.width,
             height: `${m.height}px`,
-            top: `${4 - m.height * 0.72}px`,
+            top: `${4.5 - m.height * 0.72}px`,
             boxShadow: "0 1px 4px rgba(186, 230, 253, 0.35)",
+          }}
+        />
+      ))}
+
+      {/* Soft snow tongues gently spilling over the front edge */}
+      {preset.drips.map((d, i) => (
+        <span
+          key={`d-${i}`}
+          className="absolute rounded-b-full rounded-t-sm bg-gradient-to-b from-white via-[#f1f5f9] to-[#cbd5e1]/90"
+          style={{
+            left: d.left,
+            width: `${d.width}px`,
+            height: `${d.height}px`,
+            top: "3.5px",
+            boxShadow: "0 2px 4px rgba(0, 0, 0, 0.25)",
           }}
         />
       ))}
@@ -74,7 +136,7 @@ export function SnowCap({ variant = "navbar" }) {
 }
 
 SnowCap.propTypes = {
-  variant: PropTypes.oneOf(["navbar", "cta"]),
+  variant: PropTypes.oneOf(["navbar", "card", "cta", "pill"]),
 };
 
 const BULB_COLORS = [

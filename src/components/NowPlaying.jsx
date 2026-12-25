@@ -6,6 +6,7 @@ import {
   SpotifyIcon,
   YouTubeMusicIcon,
 } from "./icons/Icons";
+import { SnowCap } from "./christmas/HolidayAccents";
 
 // Defaults to /api/now-playing which the Vite proxy forwards to the Bun server.
 // Override with VITE_NOW_PLAYING_API_URL for a deployed API.
@@ -216,36 +217,42 @@ export default function NowPlaying({ apiUrl = API_URL, className = "" }) {
           exit={{ opacity: 0, y: 10, scale: 0.97, filter: "blur(4px)" }}
           whileHover={{ y: -2 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className={`np-card np-card--active ${className}`.trim()}
-          data-source={track.source || undefined}
-          role="button"
-          tabIndex={0}
-          onClick={() => setIsOpen(true)}
-          onKeyDown={(e) => e.key === "Enter" && setIsOpen(true)}
-          aria-label={`Now playing: ${track.title} by ${track.artist}. Click to expand.`}
+          data-snow-collider="surface"
+          className={`relative ${className}`.trim()}
         >
-          {track.image && (
-            <div className="np-card-art" aria-hidden="true">
-              <img src={track.image} alt="" loading="lazy" />
-            </div>
-          )}
-          <div className="np-card-text">
-            <span className="np-card-label">
-              {track.isPlaying ? "I'm currently listening to" : "Last listened to"}
-            </span>
-            <span className="np-card-title">{track.title}</span>
-            <span className="np-card-artist">{track.artist}</span>
-            <SourceBadge source={track.source} compact />
-          </div>
-          <div className="np-card-right">
-            {track.isPlaying ? (
-              <AudioWave />
-            ) : (
-              <span className="np-pill-paused inline-flex items-center" aria-label="Paused">
-                <PauseIcon className="h-3.5 w-3.5" />
-              </span>
+          <SnowCap variant="card" />
+          <div
+            className="np-card np-card--active"
+            data-source={track.source || undefined}
+            role="button"
+            tabIndex={0}
+            onClick={() => setIsOpen(true)}
+            onKeyDown={(e) => e.key === "Enter" && setIsOpen(true)}
+            aria-label={`Now playing: ${track.title} by ${track.artist}. Click to expand.`}
+          >
+            {track.image && (
+              <div className="np-card-art" aria-hidden="true">
+                <img src={track.image} alt="" loading="lazy" />
+              </div>
             )}
-            <MusicLinks track={track} compact />
+            <div className="np-card-text">
+              <span className="np-card-label">
+                {track.isPlaying ? "I'm currently listening to" : "Last listened to"}
+              </span>
+              <span className="np-card-title">{track.title}</span>
+              <span className="np-card-artist">{track.artist}</span>
+              <SourceBadge source={track.source} compact />
+            </div>
+            <div className="np-card-right">
+              {track.isPlaying ? (
+                <AudioWave />
+              ) : (
+                <span className="np-pill-paused inline-flex items-center" aria-label="Paused">
+                  <PauseIcon className="h-3.5 w-3.5" />
+                </span>
+              )}
+              <MusicLinks track={track} compact />
+            </div>
           </div>
         </motion.div>
       )}

@@ -200,38 +200,46 @@ const Home = () => {
 
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-center sm:gap-2.5">
             <a
-              className="hero-glass-btn"
+              className="hero-glass-btn relative"
+              data-snow-collider="surface"
               href="https://github.com/Mickyj70"
               target="_blank"
               rel="noopener noreferrer"
             >
+              <SnowCap variant="pill" />
               <GithubIcon className="h-4 w-4" />
               <span>GitHub</span>
             </a>
 
             <a
-              className="hero-glass-btn"
+              className="hero-glass-btn relative"
+              data-snow-collider="surface"
               href="https://x.com/IAmMicky7"
               target="_blank"
               rel="noopener noreferrer"
             >
+              <SnowCap variant="pill" />
               <XIcon className="h-3.5 w-3.5" />
               <span>Twitter</span>
             </a>
 
             <a
-              className="hero-glass-btn"
+              className="hero-glass-btn relative"
+              data-snow-collider="surface"
               href="mailto:michael.o.joseph777@gmail.com"
             >
+              <SnowCap variant="pill" />
               <MailIcon className="h-4 w-4" />
               <span>Email</span>
             </a>
 
             <a
-              className="hero-glass-btn"
+              className="hero-glass-btn relative"
+              data-snow-collider="surface"
               href={`${import.meta.env.BASE_URL}Michael-Joseph-CV.pdf`}
               download
             >
+              <SnowCap variant="pill" />
               <DownloadIcon className="h-4 w-4" />
               <span>Download CV</span>
             </a>
@@ -239,10 +247,7 @@ const Home = () => {
         </motion.div>
 
         {/* Live Now Playing Card (matches CTA row width for visual symmetry) */}
-        <div
-          data-snow-collider="surface"
-          className="hero-now-playing w-full max-w-md text-left sm:max-w-[636px]"
-        >
+        <div className="hero-now-playing w-full max-w-md text-left sm:max-w-[636px]">
           <NowPlaying
             className="mt-8 sm:mt-9"
             apiUrl={
