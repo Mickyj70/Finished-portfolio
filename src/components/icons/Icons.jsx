@@ -21,6 +21,8 @@ import {
   FiX,
 } from "react-icons/fi";
 import { SiSpotify, SiX, SiYoutubemusic } from "react-icons/si";
+import { LuSnowflake } from "react-icons/lu";
+import { TbSnowflakeOff } from "react-icons/tb";
 
 export {
   FiArrowLeft as ArrowLeftIcon,
@@ -42,7 +44,9 @@ export {
   FiPhone as PhoneIcon,
   FiServer as ServerIcon,
   FiX as CloseIcon,
+  LuSnowflake as SnowflakeIcon,
   SiX as XIcon,
+  TbSnowflakeOff as SnowflakeOffIcon,
 };
 
 export function SpotifyIcon({ className = "h-3.5 w-3.5" }) {

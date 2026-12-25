@@ -187,10 +187,10 @@
 
   /* modal overlay */
   .np-overlay {
-    @apply fixed inset-0 z-50 flex items-center justify-center p-4;
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    @apply fixed inset-0 z-[70] flex items-center justify-center p-4;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 
   /* modal card */
@@ -509,6 +509,31 @@
   100% { top: 120%; opacity: 0; }
 }
 
+/* ─── Christmas Letter Reaction & Fairy Lights ───────────────────── */
+
+.snow-letter {
+  display: inline-block;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.28s ease,
+    text-shadow 0.28s ease;
+  will-change: transform;
+}
+
+.snow-letter-hit {
+  transform: translateY(1.75px) scale(0.985);
+  color: #e0f2fe;
+  text-shadow: 0 0 18px rgba(186, 230, 253, 0.78);
+}
+
+.xmas-bulb {
+  animation: xmasTwinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes xmasTwinkle {
+  0%, 100% { opacity: 0.95; filter: brightness(1.1); }
+  50% { opacity: 0.45; filter: brightness(0.75); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-twilight-bg,
   .hero-twilight-img,
@@ -520,7 +545,8 @@
   .hero-bird-4,
   .hero-flock-left,
   .hero-flock-right,
-  .hero-scroll-hairline::after {
+  .hero-scroll-hairline::after,
+  .xmas-bulb {
     animation: none !important;
   }
   .hero-twilight-loader {
