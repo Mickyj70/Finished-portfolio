@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CloseIcon,
@@ -259,65 +260,78 @@ export default function NowPlaying({ apiUrl = API_URL, className = "" }) {
     </AnimatePresence>
   );
 
-  // Expanded modal
-  const modal = (
-    <AnimatePresence>
-      {isOpen && track && (
-        <div className="np-overlay" onClick={() => setIsOpen(false)}>
-          <motion.div
-            className="np-modal"
-            data-source={track.source}
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {track.image && (
-              <div
-                className="np-modal-bg"
-                style={{ backgroundImage: `url(${track.image})` }}
-                aria-hidden="true"
-              />
+  // Expanded modal — portaled to document.body so parent transforms never clip fixed overlay
+  const modal =
+    typeof document !== "undefined"
+      ? createPortal(
+          <AnimatePresence>
+            {isOpen && track && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="np-overlay"
+                onClick={() => setIsOpen(false)}
+              >
+                <motion.div
+                  className="np-modal"
+                  data-source={track.source}
+                  initial={{ opacity: 0, scale: 0.95, y: 16 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.97, y: 8 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {track.image && (
+                    <div
+                      className="np-modal-bg"
+                      style={{ backgroundImage: `url(${track.image})` }}
+                      aria-hidden="true"
+                    />
+                  )}
+
+                  <button
+                    type="button"
+                    className="np-modal-close"
+                    onClick={() => setIsOpen(false)}
+                    aria-label="Close"
+                  >
+                    <CloseIcon className="h-4 w-4" />
+                  </button>
+
+                  <AlbumCover image={track.image} size="large" />
+
+                  <div className="np-modal-body">
+                    <div className="np-modal-header">
+                      <p className="np-modal-label">
+                        {track.isPlaying
+                          ? "I\u2019m currently listening to"
+                          : "Last listened to"}
+                      </p>
+                      {track.isPlaying ? (
+                        <AudioWave />
+                      ) : (
+                        <span className="np-modal-paused inline-flex items-center gap-1">
+                          <PauseIcon className="h-3 w-3" />
+                          <span>Paused</span>
+                        </span>
+                      )}
+                    </div>
+                    <h2 className="np-modal-title">{track.title}</h2>
+                    <p className="np-modal-artist">{track.artist}</p>
+                    {track.album && <p className="np-modal-album">{track.album}</p>}
+                    <ProgressBar progress={track.progress} duration={track.duration} />
+                    <SourceBadge source={track.source} />
+                    <MusicLinks track={track} compact={false} />
+                  </div>
+                </motion.div>
+              </motion.div>
             )}
-
-            <button
-              type="button"
-              className="np-modal-close"
-              onClick={() => setIsOpen(false)}
-              aria-label="Close"
-            >
-              <CloseIcon className="h-4 w-4" />
-            </button>
-
-            <AlbumCover image={track.image} size="large" />
-
-            <div className="np-modal-body">
-              <div className="np-modal-header">
-                <p className="np-modal-label">
-                  {track.isPlaying ? "I\u2019m currently listening to" : "Last listened to"}
-                </p>
-                {track.isPlaying ? (
-                  <AudioWave />
-                ) : (
-                  <span className="np-modal-paused inline-flex items-center gap-1">
-                    <PauseIcon className="h-3 w-3" />
-                    <span>Paused</span>
-                  </span>
-                )}
-              </div>
-              <h2 className="np-modal-title">{track.title}</h2>
-              <p className="np-modal-artist">{track.artist}</p>
-              {track.album && <p className="np-modal-album">{track.album}</p>}
-              <ProgressBar progress={track.progress} duration={track.duration} />
-              <SourceBadge source={track.source} />
-              <MusicLinks track={track} compact={false} />
-            </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
-  );
+          </AnimatePresence>,
+          document.body,
+        )
+      : null;
 
   return (
     <>
