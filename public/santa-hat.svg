@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 40" fill="none">
+  <defs>
+    <linearGradient id="hatRed" x1="8" y1="6" x2="36" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="55%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <linearGradient id="furWhite" x1="4" y1="24" x2="38" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <!-- Hat body curving down toward pom-pom -->
+  <path d="M8 26C10 13 20 4 32 7C38 8.5 41 13.5 42 19C38.5 16.5 34.5 16.5 32.5 19.5C30 23 32 25.5 34 26H8Z" fill="url(#hatRed)" stroke="#7f1d1d" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- Soft top highlight on red velvet -->
+  <path d="M13 21C15 13 22 8 30 9.5" stroke="#fda4af" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+  <!-- Fluffy white brim -->
+  <rect x="4" y="23.5" width="31" height="8" rx="4" fill="url(#furWhite)" stroke="#cbd5e1" stroke-width="1"/>
+  <!-- Fluffy pom-pom -->
+  <circle cx="41.5" cy="20.5" r="4.6" fill="url(#furWhite)" stroke="#cbd5e1" stroke-width="1"/>
+</svg>
