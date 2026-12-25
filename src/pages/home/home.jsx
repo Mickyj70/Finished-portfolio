@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import PropTypes from "prop-types";
 import NowPlaying from "../../components/NowPlaying";
+import { SnowCap } from "../../components/christmas/HolidayAccents";
 import {
   DownloadIcon,
   GithubIcon,
@@ -12,6 +13,33 @@ import {
 import heroTwilight from "../../assets/hero-twilight.jpg";
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1];
+
+/** Splits headline text into word-safe letter colliders so snowflakes bounce & react with letters */
+function SnowHeadlineLine({ text }) {
+  const words = text.split(" ");
+  return (
+    <>
+      {words.map((word, wIdx) => (
+        <span key={`${word}-${wIdx}`} className="inline-block whitespace-nowrap">
+          {Array.from(word).map((char, cIdx) => (
+            <span
+              key={`${wIdx}-${cIdx}`}
+              data-snow-collider="letter"
+              className="snow-letter"
+            >
+              {char}
+            </span>
+          ))}
+          {wIdx < words.length - 1 && <span>&nbsp;</span>}
+        </span>
+      ))}
+    </>
+  );
+}
+
+SnowHeadlineLine.propTypes = {
+  text: PropTypes.string.isRequired,
+};
 
 /** Atmospheric distant bird silhouette for the twilight sky */
 function BirdSilhouette({ className }) {
@@ -132,7 +160,7 @@ const Home = () => {
             transition={{ duration: 1.1, delay: 0.52, ease: EASE_OUT_EXPO }}
             className="block"
           >
-            Building full-stack products
+            <SnowHeadlineLine text="Building full-stack products" />
           </motion.span>
           <motion.span
             initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
@@ -140,7 +168,7 @@ const Home = () => {
             transition={{ duration: 1.1, delay: 0.66, ease: EASE_OUT_EXPO }}
             className="block"
           >
-            across web, mobile &amp; Web3
+            <SnowHeadlineLine text="across web, mobile & Web3" />
           </motion.span>
         </h1>
 
@@ -162,8 +190,10 @@ const Home = () => {
         >
           <a
             href="#works"
-            className="hero-cta-pill w-full justify-between sm:w-auto sm:justify-start"
+            data-snow-collider="surface"
+            className="hero-cta-pill relative w-full justify-between sm:w-auto sm:justify-start"
           >
+            <SnowCap variant="cta" />
             <span>View projects</span>
             <SlidingArrowBox />
           </a>
@@ -209,7 +239,10 @@ const Home = () => {
         </motion.div>
 
         {/* Live Now Playing Card (matches CTA row width for visual symmetry) */}
-        <div className="hero-now-playing w-full max-w-md text-left sm:max-w-[636px]">
+        <div
+          data-snow-collider="surface"
+          className="hero-now-playing w-full max-w-md text-left sm:max-w-[636px]"
+        >
           <NowPlaying
             className="mt-8 sm:mt-9"
             apiUrl={
