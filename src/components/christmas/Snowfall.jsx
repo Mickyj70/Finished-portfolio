@@ -183,6 +183,23 @@ export default function Snowfall() {
       }
     }
 
+    function spawnSpill(x, y, dir) {
+      // Spills a mini cascade of 2-3 snow particles gently tumbling over a card/navbar edge
+      const count = 2 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < count; i += 1) {
+        if (sparkles.length > 120) break;
+        sparkles.push({
+          x: x + dir * (2 + Math.random() * 4),
+          y: y + Math.random() * 2,
+          vx: dir * (0.45 + Math.random() * 0.95),
+          vy: 0.25 + Math.random() * 0.55,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.014,
+          r: 1.3 + Math.random() * 1.1,
+        });
+      }
+    }
+
     function triggerLetterReaction(el) {
       const now = performance.now();
       const prev = hitCooldown.get(el) || 0;
@@ -261,6 +278,10 @@ export default function Snowfall() {
         }
 
         if (p.life <= 0) {
+          // On surface edges, gently spill a puff of snow over the lip as old snow sheds
+          if (p.kind === "surface" && Math.random() < 0.45) {
+            spawnSpill(p.x, p.y + 2, p.slideDir || 1);
+          }
           resting.splice(i, 1);
           continue;
         }
@@ -313,35 +334,53 @@ export default function Snowfall() {
               f.y <= box.top + 14
             ) {
               const isLetter = box.kind === "letter";
-              const settleChance = isLetter ? 0.24 : 0.42;
+              const settleChance = isLetter ? 0.24 : 0.48;
+              const edgeDistLeft = f.x - box.left;
+              const edgeDistRight = box.right - f.x;
+              const nearLeftEdge = !isLetter && edgeDistLeft < 18;
+              const nearRightEdge = !isLetter && edgeDistRight < 18;
+
+              if (nearLeftEdge || nearRightEdge) {
+                // Spill gracefully over the rounded corner of the navbar / Now Playing card!
+                const dir = nearLeftEdge ? -1 : 1;
+                f.y = box.top + 1;
+                f.vx = dir * (0.85 + Math.random() * 0.8);
+                f.vy = 0.35 + Math.random() * 0.45;
+                f.bounces += 1;
+                f.lastCollider = box.el;
+                spawnSpill(f.x, box.top, dir);
+                break;
+              }
 
               if (resting.length < MAX_RESTING && Math.random() < settleChance) {
-                // Settle softly onto the navbar or letter top
+                // Settle softly onto the navbar, card, or letter top
                 const topPad = isLetter
                   ? box.el.getBoundingClientRect().height * box.topRatio
-                  : -1;
+                  : -1.5;
                 resting.push({
                   el: box.el,
+                  kind: box.kind,
                   offsetX: f.x - box.left,
                   offsetY: topPad + (Math.random() - 0.5) * 1.6,
+                  slideDir: Math.random() < 0.5 ? -1 : 1,
                   x: f.x,
                   y: box.top,
-                  r: Math.min(f.radius, 2.3),
-                  opacity: isLetter ? 0.85 : 0.92,
+                  r: Math.min(f.radius, isLetter ? 2.2 : 2.6),
+                  opacity: isLetter ? 0.85 : 0.94,
                   life: 1,
-                  decay: isLetter ? 0.0028 : 0.0014,
+                  decay: isLetter ? 0.0028 : 0.0011,
                 });
                 if (isLetter) triggerLetterReaction(box.el);
                 spawnSparkles(f.x, box.top, 2);
                 flakes[i] = spawnFlake(false);
                 break;
               } else {
-                // Bounce & scatter off the letter or navbar edge!
+                // Bounce & scatter off the letter or surface edge!
                 f.y = box.top - 1;
-                f.vy = -(Math.abs(f.vy) * (isLetter ? 0.52 : 0.44) + 0.48);
+                f.vy = -(Math.abs(f.vy) * (isLetter ? 0.52 : 0.4) + 0.45);
                 const centerBias =
                   (f.x - (box.left + box.width * 0.5)) / Math.max(box.width, 16);
-                f.vx += centerBias * 1.15 + (Math.random() - 0.5) * 1.4;
+                f.vx += centerBias * 1.15 + (Math.random() - 0.5) * 1.3;
                 f.bounces += 1;
                 f.lastCollider = box.el;
 
