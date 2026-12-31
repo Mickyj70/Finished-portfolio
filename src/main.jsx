@@ -6,7 +6,7 @@ import { ProjectDetail } from "./components/project-detail.jsx";
 import Blog from "./pages/blog/Blog";
 import Scrolltotop from "./components/scrollup/Scrolltotop";
 import Navbar from "./components/navbar/Navbar";
-import Snowfall from "./components/christmas/Snowfall";
+import { SeasonalEffects } from "./components/seasonal/SeasonalUI";
 import { ThemeProvider } from "./context/ThemeProvider";
 import "./App.css";
 
@@ -30,7 +30,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <RouteScroll />
       <section className="min-h-screen">
         <div className="relative">
-          <Snowfall />
+          <SeasonalEffects />
           <Navbar />
           <Routes>
             <Route exact path="/" element={<App />} />

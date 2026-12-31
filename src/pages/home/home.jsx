@@ -2,7 +2,10 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import PropTypes from "prop-types";
 import NowPlaying from "../../components/NowPlaying";
-import { SnowCap } from "../../components/christmas/HolidayAccents";
+import {
+  SeasonalHeroEyebrow,
+  SeasonalSurfaceCap,
+} from "../../components/seasonal/SeasonalUI";
 import {
   DownloadIcon,
   GithubIcon,
@@ -147,10 +150,8 @@ const Home = () => {
           initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ duration: 0.95, delay: 0.42, ease: EASE_OUT_EXPO }}
-          className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/25 px-3.5 py-1 text-xs font-normal tracking-wide text-white/85 backdrop-blur-md"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-[#9fa3fc] shadow-[0_0_10px_rgba(159,163,252,0.9)]" />
-          <span>Mike, Software Engineer</span>
+          <SeasonalHeroEyebrow />
         </motion.div>
 
         <h1 className="font-outfit text-[2.1rem] font-normal leading-[1.12] tracking-[-0.028em] text-white/95 drop-shadow-[0_4px_32px_rgba(0,0,0,0.28)] sm:text-5xl md:text-6xl">
@@ -193,7 +194,7 @@ const Home = () => {
             data-snow-collider="surface"
             className="hero-cta-pill relative w-full justify-between sm:w-auto sm:justify-start"
           >
-            <SnowCap variant="cta" />
+            <SeasonalSurfaceCap variant="cta" />
             <span>View projects</span>
             <SlidingArrowBox />
           </a>
@@ -206,7 +207,7 @@ const Home = () => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <SnowCap variant="pill" />
+              <SeasonalSurfaceCap variant="pill" />
               <GithubIcon className="h-4 w-4" />
               <span>GitHub</span>
             </a>
@@ -218,7 +219,7 @@ const Home = () => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <SnowCap variant="pill" />
+              <SeasonalSurfaceCap variant="pill" />
               <XIcon className="h-3.5 w-3.5" />
               <span>Twitter</span>
             </a>
@@ -228,7 +229,7 @@ const Home = () => {
               data-snow-collider="surface"
               href="mailto:michael.o.joseph777@gmail.com"
             >
-              <SnowCap variant="pill" />
+              <SeasonalSurfaceCap variant="pill" />
               <MailIcon className="h-4 w-4" />
               <span>Email</span>
             </a>
@@ -239,7 +240,7 @@ const Home = () => {
               href={`${import.meta.env.BASE_URL}Michael-Joseph-CV.pdf`}
               download
             >
-              <SnowCap variant="pill" />
+              <SeasonalSurfaceCap variant="pill" />
               <DownloadIcon className="h-4 w-4" />
               <span>Download CV</span>
             </a>

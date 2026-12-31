@@ -7,7 +7,7 @@ import {
   SpotifyIcon,
   YouTubeMusicIcon,
 } from "./icons/Icons";
-import { SnowCap } from "./christmas/HolidayAccents";
+import { SeasonalSurfaceCap } from "./seasonal/SeasonalUI";
 
 // Defaults to /api/now-playing which the Vite proxy forwards to the Bun server.
 // Override with VITE_NOW_PLAYING_API_URL for a deployed API.
@@ -221,7 +221,7 @@ export default function NowPlaying({ apiUrl = API_URL, className = "" }) {
           data-snow-collider="surface"
           className={`relative ${className}`.trim()}
         >
-          <SnowCap variant="card" />
+          <SeasonalSurfaceCap variant="card" />
           <div
             className="np-card np-card--active"
             data-source={track.source || undefined}

@@ -4,10 +4,10 @@ import { Link, useLocation } from "react-router-dom";
 import PropTypes from "prop-types";
 import BugGame from "../BugGame";
 import {
-  FestiveLogoMark,
-  NavbarFairyLights,
-  SnowCap,
-} from "../christmas/HolidayAccents";
+  SeasonalLogoMark,
+  SeasonalNavbarDecor,
+  SeasonalSurfaceCap,
+} from "../seasonal/SeasonalUI";
 import {
   CloseIcon,
   MenuIcon,
@@ -109,7 +109,7 @@ const Navbar = () => {
               onClick={handleLogoClick}
               className="inline-flex items-center gap-2.5 whitespace-nowrap font-outfit text-lg font-semibold tracking-tight text-white transition-opacity hover:opacity-80 md:justify-self-center"
             >
-              <FestiveLogoMark size={26} />
+              <SeasonalLogoMark size={26} />
               <span>Mike Dev</span>
             </NavbarLink>
 
@@ -121,7 +121,7 @@ const Navbar = () => {
                 data-snow-collider="surface"
                 className="hero-cta-pill relative hidden md:inline-flex"
               >
-                <SnowCap variant="cta" />
+                <SeasonalSurfaceCap variant="cta" />
                 <span>Get in touch</span>
                 <SlidingArrowBox />
               </NavbarLink>
@@ -158,15 +158,14 @@ const Navbar = () => {
           data-snow-collider="surface"
           className="relative mx-auto flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#121216]/85 py-2 pl-3.5 pr-2 shadow-[0_16px_42px_rgba(0,0,0,0.6)] backdrop-blur-xl md:w-fit md:max-w-none md:gap-6 md:pl-5"
         >
-          <SnowCap variant="navbar" />
-          <NavbarFairyLights />
+          <SeasonalNavbarDecor />
 
           <NavbarLink
             target="#home"
             onClick={handleLogoClick}
             className="inline-flex items-center gap-2 whitespace-nowrap font-outfit text-base font-semibold tracking-tight text-white transition-opacity hover:opacity-80"
           >
-            <FestiveLogoMark size={24} />
+            <SeasonalLogoMark size={24} />
             <span>Mike Dev</span>
           </NavbarLink>
 
