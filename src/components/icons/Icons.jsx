@@ -7,8 +7,10 @@ import {
   FiCalendar,
   FiChevronLeft,
   FiChevronRight,
+  FiClock,
   FiCpu,
   FiDownload,
+  FiEyeOff,
   FiGithub,
   FiGrid,
   FiLayers,
@@ -21,7 +23,7 @@ import {
   FiX,
 } from "react-icons/fi";
 import { SiSpotify, SiX, SiYoutubemusic } from "react-icons/si";
-import { LuSnowflake } from "react-icons/lu";
+import { LuSnowflake, LuSparkles } from "react-icons/lu";
 import { TbSnowflakeOff } from "react-icons/tb";
 
 export {
@@ -32,8 +34,10 @@ export {
   FiCalendar as CalendarIcon,
   FiChevronLeft as ChevronLeftIcon,
   FiChevronRight as ChevronRightIcon,
+  FiClock as ClockIcon,
   FiCpu as CpuIcon,
   FiDownload as DownloadIcon,
+  FiEyeOff as EyeOffIcon,
   FiGithub as GithubIcon,
   FiGrid as GridIcon,
   FiLayers as LayersIcon,
@@ -45,6 +49,7 @@ export {
   FiServer as ServerIcon,
   FiX as CloseIcon,
   LuSnowflake as SnowflakeIcon,
+  LuSparkles as SparklesIcon,
   SiX as XIcon,
   TbSnowflakeOff as SnowflakeOffIcon,
 };
